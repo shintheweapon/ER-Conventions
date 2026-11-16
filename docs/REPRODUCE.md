@@ -82,7 +82,27 @@ It dumps and checks every `.flver` (one per file name) and rewrites `results/fra
 start again. Files the dumper can't read are listed at the end. It took about 15 minutes for 1,536 FLVER files on
 the machine the results came from.
 
-## 7. The CSV files
+## 7. The winding survey
+
+```
+.venv\Scripts\python -m checks.survey winding flverdump\bin\Release\net9.0\flverdump.exe <parts folder>
+```
+
+It counts, for every face set of every mesh, the triangles wound with and against their stored normals, by level of
+detail, motion blur and backface culling, and records the Bitangent, NormalW and UseBoneWeights values. It rewrites
+`results/winding_survey.json` and keeps its progress in `winding_progress.jsonl` inside the parts folder.
+
+## 8. The handedness check
+
+```
+.venv\Scripts\python -m checks.handedness flverdump\bin\Release\net9.0\flverdump.exe <parts folder>\fc_f_0000-partsbnd-dcx\FC_F_0000.flver
+```
+
+It reads the bones of FC_F_0000 (a face part that carries the whole skeleton): which way is up, which way the
+character faces and which side is its left, and from those whether FLVER space is left- or right-handed. It also
+counts that part's winding. It prints and rewrites `results/handedness.json`.
+
+## 9. The CSV files
 
 ```
 .venv\Scripts\python -m checks.to_csv

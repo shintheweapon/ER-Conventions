@@ -19,7 +19,7 @@ import os
 import subprocess
 import sys
 
-SURVEYS = {"frames": "checks.frame_survey"}
+SURVEYS = {"frames": "checks.frame_survey", "winding": "checks.winding"}
 DUMP = "survey_dump.json"
 
 
@@ -88,6 +88,7 @@ def main(dumper, folder, survey):
     FileNotFoundError
         When the dumper or the folder does not exist (checked before anything is written).
     """
+    dumper = os.path.abspath(dumper)  # Windows does not start a relative path written with forward slashes
     if not os.path.isfile(dumper):
         raise FileNotFoundError(f"no dumper at {dumper}; build it with build_dumper.py")
     if not os.path.isdir(folder):
