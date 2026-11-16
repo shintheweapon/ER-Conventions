@@ -8,6 +8,7 @@
 - The table notes are shorter.
 - The Winding order (front face) row, renamed from Winding, gives the winding order (front face) in the game's
   left-handed space and how it compares with Blender; the Backface culling row says what is on and off.
+- The W row's name says what W is: the bitangent sign.
 - Both tables gain the column Example deviation and how to fix; the root README's table leaves out UseBoneWeights and
   NormalW, and the Bitangent field row follows Tangent direction.
 
