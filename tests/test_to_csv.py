@@ -96,10 +96,15 @@ def table_rows(text):
             if line.startswith("| ") and not line.startswith("| ---")]
 
 
-def test_root_readme_table_is_the_first_two_columns(table):
+CONCISE_LEFT_OUT = ("UseBoneWeights", "NormalW (the normal's fourth value)")
+
+
+def test_root_readme_table_is_the_concise_table(table):
     with open(ROOT_README, encoding="utf-8") as file:
         root = table_rows(file.read())
-    assert root == [row[:2] for row in table_rows(table)]
+    full = table_rows(table)
+    assert {row[0] for row in full} >= set(CONCISE_LEFT_OUT)
+    assert root == [row[:3] for row in full if row[0] not in CONCISE_LEFT_OUT]
     assert len(root) > 1
 
 
