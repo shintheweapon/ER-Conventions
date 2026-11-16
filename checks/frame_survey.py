@@ -178,14 +178,26 @@ def summary_by_prefix(parts):
 
 
 def is_cloth(material):
-    """True for a material whose name contains "cloth" (any case)."""
-    return "cloth" in material.lower()
+    """
+    Whether a material name marks a cloth mesh.
+
+    Parameters
+    ----------
+    material : str
+        A material name or material file name.
+
+    Returns
+    -------
+    bool
+        True when the name contains "_cloth" (any case).
+    """
+    return "_cloth" in material.lower()
 
 
 def by_cloth(parts):
     """
-    Where the W rule holds, pooled over the meshes with a cloth material and over
-    all other meshes.
+    Where the W rule holds, pooled over the meshes with a cloth material (see
+    ``is_cloth``) and over all other meshes.
 
     Parameters
     ----------
@@ -242,7 +254,7 @@ def mesh_behaviour(entry, share=CLOTH_RULE_SHARE):
 
 def cloth_rule(parts):
     """
-    Whether "the material file name contains cloth" predicts ``KEEPS``.
+    Whether "the material file name contains _cloth" predicts ``KEEPS``.
 
     Parameters
     ----------
@@ -253,7 +265,7 @@ def cloth_rule(parts):
     dict
         ``counts``: per ``(file contains cloth, behaviour)`` the number of
         meshes with a behaviour; ``name_and_file_differ``: the meshes whose
-        material name and material file disagree on containing "cloth", and
+        material name and material file disagree on containing "_cloth", and
         ``file_right``: those of them on which the material file predicts the
         behaviour;
         ``disagreeing``: ``(part, index, material, mtd, behaviour)`` for each

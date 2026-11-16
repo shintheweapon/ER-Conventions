@@ -11,6 +11,7 @@ from test_handedness import FLVER_LIKE
 from test_winding import AGAINST, WITH, face_set, mesh
 
 TABLE = os.path.join(to_csv.CSV_DIR, "README.md")
+ROOT_README = os.path.join(to_csv.REPO, "README.md")
 
 
 def read_csv(name):
@@ -89,9 +90,22 @@ def test_layout_numbers_in_the_table(table):
             f"{len(rows) - len(testable):,} untestable)") in table
 
 
+def table_rows(text):
+    """The cells of each table row in a Markdown text, without the separator rows."""
+    return [[cell.strip() for cell in line.strip().strip("|").split(" | ")] for line in text.splitlines()
+            if line.startswith("| ") and not line.startswith("| ---")]
+
+
+def test_root_readme_table_is_the_first_two_columns(table):
+    with open(ROOT_README, encoding="utf-8") as file:
+        root = table_rows(file.read())
+    assert root == [row[:2] for row in table_rows(table)]
+    assert len(root) > 1
+
+
 def test_tangent_numbers_in_the_table(table):
     rows = read_csv("tangent_frames.csv")
-    total = lambda column, cloth: sum(int(row[column]) for row in rows if row["cloth_name"] == cloth)
+    total = lambda column, cloth: sum(int(row[column]) for row in rows if row["cloth_material"] == cloth)
     assert (f"{total('w_rule_held_unmirrored', 'no'):,} of {total('corners_unmirrored', 'no'):,} unmirrored corners, "
             f"{total('w_rule_held_mirrored', 'no'):,} of {total('corners_mirrored', 'no'):,} mirrored corners") in table
     assert f"only {total('w_rule_held_mirrored', 'yes'):,} of {total('corners_mirrored', 'yes'):,} mirrored corners" in table

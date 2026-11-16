@@ -1,4 +1,4 @@
-part,mesh,material,material_file,cloth_name,corners,w_rule_held_mirrored,corners_mirrored,w_rule_held_unmirrored,corners_unmirrored,behaviour_on_mirrored
+part,mesh,material,material_file,cloth_material,corners,w_rule_held_mirrored,corners_mirrored,w_rule_held_unmirrored,corners_unmirrored,behaviour_on_mirrored
 AM_F_1540,0,Leather,P[AM_F_1540]_Leather.matxml,no,19824,8,12,19801,19812,mixed
 AM_F_2310,0,mushroom,P[AM_M_2310]_mushroom_s.matxml,no,3336,14,18,3311,3318,mixed
 AM_F_2310,1,decal,P[AM_M_2310]_decal.matxml,no,3630,1686,1686,1944,1944,follows the W rule
@@ -33,7 +33,7 @@ AM_M_1160,0,fabric,P[AM_M_1160]_fabric.matxml,no,23454,11711,11727,11711,11727,f
 AM_M_1160,1,AM_Crystal,P[AM_M_1160]_crystal.matxml,no,6702,3349,3351,3349,3351,follows the W rule
 AM_M_1160,2,Belt,C[Preset]_Belt.matxml,no,1488,744,744,744,744,follows the W rule
 AM_M_1170,0,leather,P[AM_M_1170]_leather.matxml,no,8460,4225,4230,4225,4230,follows the W rule
-AM_M_1170,1,cloth_back,P[AM_M_1170]_leather.matxml,yes,72,36,36,36,36,follows the W rule
+AM_M_1170,1,cloth_back,P[AM_M_1170]_leather.matxml,no,72,36,36,36,36,follows the W rule
 AM_M_1170,2,iron,P[AM_M_1170]_iron.matxml,no,516,258,258,258,258,follows the W rule
 AM_M_1170,3,crystal,P[AM_M_1170]_crystal.matxml,no,48,24,24,24,24,follows the W rule
 AM_M_1180,0,iron,P[AM_M_1180]_iron.matxml,no,24936,12465,12468,12465,12468,follows the W rule
@@ -5674,7 +5674,7 @@ HD_M_1161,1,HD_cystal,P[HD_M_1160]_crystal.matxml,no,1524,0,0,1524,1524,
 HD_M_1170,0,leather,P[HD_M_1170]_leather.matxml,no,1062,540,540,522,522,follows the W rule
 HD_M_1170,1,iron,P[HD_M_1170]_iron.matxml,no,540,84,84,456,456,follows the W rule
 HD_M_1170,2,feather_back_2side,P[HD_M_1170]_iron.matxml,no,6,0,0,6,6,
-HD_M_1170,3,cloth_back,P[HD_M_1170]_leather.matxml,yes,3048,1397,1398,1648,1650,follows the W rule
+HD_M_1170,3,cloth_back,P[HD_M_1170]_leather.matxml,no,3048,1397,1398,1648,1650,follows the W rule
 HD_M_1170,4,iron_cloth,P[HD_M_1170]_iron_cloth.matxml,yes,1944,0,588,1356,1356,keeps -1
 HD_M_1170,5,leather_cloth,P[HD_M_1170]_leather_cloth.matxml,yes,2874,0,1428,1446,1446,keeps -1
 HD_M_1170,6,iron_cloth_2side,P[HD_M_1170]_iron_cloth.matxml,yes,45,0,0,45,45,
@@ -9083,7 +9083,7 @@ WP_A_0817,0,WP_A_0817,P[WP_A_0817]_metal.matxml,no,12147,1026,1026,11121,11121,f
 WP_A_0818,0,WP_A_0818,P[WP_A_0818]_metal.matxml,no,10959,4156,4158,6800,6801,follows the W rule
 WP_A_0819,0,skin,P[WP_A_0819]_metal.matxml,no,4695,0,0,4688,4695,
 WP_A_0819,1,metal,P[WP_A_0819]_metal.matxml,no,5097,0,3,5094,5094,keeps -1
-WP_A_0819,2,cloth,P[WP_A_0819]_fabric.matxml,yes,1911,0,3,1908,1908,keeps -1
+WP_A_0819,2,cloth,P[WP_A_0819]_fabric.matxml,no,1911,0,3,1908,1908,keeps -1
 WP_A_0820,0,WP_A_0820,P[WP_A_0820]_metal.matxml,no,8199,0,0,8190,8199,
 WP_A_0821,0,WP_A_0821_stone,P[WP_A_0821]_stone.matxml,no,16632,16,18,16588,16614,mixed
 WP_A_0821,1,WP_A_0821_rune,P[WP_A_0821]_rune.matxml,no,444,18,18,426,426,follows the W rule
@@ -9097,7 +9097,7 @@ WP_A_0856,0,c3910_Hammer,P[WP_A_0856]_metal.matxml,no,26865,7240,7272,19371,1959
 WP_A_0860,0,hammer,P[WP_A_0860]_other.matxml,no,25089,5,6,25052,25083,mixed
 WP_A_0860,1,fur,P[WP_A_0860]_fur.matxml,no,288,0,0,288,288,
 WP_A_0861,0,metal,P[WP_A_0861]_metal.matxml,no,6126,519,519,5607,5607,follows the W rule
-WP_A_0861,1,cloth,P[WP_A_0861]_metal.matxml,yes,3030,0,0,3027,3030,
+WP_A_0861,1,cloth,P[WP_A_0861]_metal.matxml,no,3030,0,0,3027,3030,
 WP_A_0862,0,WP_A_0862_mace,P[WP_A_0862]_metal.matxml,no,24018,7986,8049,15849,15969,follows the W rule
 WP_A_0863,0,WP_A_0863_metal,P[WP_A_0863]_metal.matxml,no,23109,609,612,22444,22497,follows the W rule
 WP_A_0863,1,WP_A_0863_fur,P[WP_A_0863]_fur.matxml,no,2256,1014,1014,1242,1242,follows the W rule
@@ -9148,7 +9148,7 @@ WP_A_0932,0,WP_A_0932,P[WP_A_0932]_metal.matxml,no,7512,2580,2580,4932,4932,foll
 WP_A_0933,0,WP_A_0933,P[WP_A_0933]_metal.matxml,no,9408,4689,4689,4719,4719,follows the W rule
 WP_A_0934,0,WP_A_0934_spear,P[WP_A_0934]_other.matxml,no,27369,10916,10929,16412,16440,follows the W rule
 WP_A_0935,0,metal,P[WP_A_0935]_metal.matxml,no,18396,9191,9198,9191,9198,follows the W rule
-WP_A_0935,1,cloth,P[WP_A_0935]_metal.matxml,yes,2496,6,6,2479,2490,follows the W rule
+WP_A_0935,1,cloth,P[WP_A_0935]_metal.matxml,no,2496,6,6,2479,2490,follows the W rule
 WP_A_0937,0,WP_A_0937,P[WP_A_0937]_metal.matxml,no,10563,960,963,9588,9600,follows the W rule
 WP_A_0938,0,WP_A_0938_lance,P[WP_A_0938]_metal.matxml,no,9063,2532,2532,6531,6531,follows the W rule
 WP_A_0939,0,WP_A_0939,P[WP_A_0939]_metal.matxml,no,15408,7164,7176,8220,8232,follows the W rule

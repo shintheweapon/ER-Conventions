@@ -18,7 +18,7 @@ CSV_DIR = os.path.join(REPO, "docs", "er_conventions")
 LAYOUT_COLUMNS = ("file", "prefix", "width", "height", "outcome", "directx_correlation", "swapped_correlation",
                   "tiles_directx_plus", "tiles_directx_minus", "tiles_swapped_plus", "tiles_swapped_minus",
                   "tiles_skipped")
-FRAME_COLUMNS = ("part", "mesh", "material", "material_file", "cloth_name", "corners",
+FRAME_COLUMNS = ("part", "mesh", "material", "material_file", "cloth_material", "corners",
                  "w_rule_held_mirrored", "corners_mirrored", "w_rule_held_unmirrored", "corners_unmirrored",
                  "behaviour_on_mirrored")
 KINDS = [(lod, blur) for blur in (False, True) for lod in (0, 1, 2)]
@@ -71,8 +71,9 @@ def frame_rows(parts):
     Returns
     -------
     list of tuple
-        Values in the order of ``FRAME_COLUMNS``; the behaviour is empty for a
-        mesh without mirrored corners.
+        Values in the order of ``FRAME_COLUMNS``; ``cloth_material`` is "yes"
+        when the material name contains "_cloth" (``frame_survey.is_cloth``);
+        the behaviour is empty for a mesh without mirrored corners.
     """
     rows = []
     for part in sorted(parts, key=lambda p: p["name"].lower()):

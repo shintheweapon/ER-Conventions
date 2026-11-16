@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The root README shows the conventions: the Convention and Value columns of the full table, with the terms they use.
+- Cloth meshes are the meshes with "_cloth" in the material name (was "cloth"); the row "W on cloth meshes" is now
+  "W on _cloth meshes", and the `cloth_name` column of `tangent_frames.csv` is now `cloth_material`.
+- The table notes are shorter.
+
 - The table gains handedness, winding, backface culling, UseBoneWeights, NormalW and the Bitangent field, from the
   winding survey of every part and the handedness survey of the face parts and the player model; results per mesh in
   `winding.csv` and per model in `handedness.csv`.

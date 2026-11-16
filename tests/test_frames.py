@@ -90,6 +90,12 @@ class TestFrameSurvey(unittest.TestCase):
         self.assertEqual(part["held"]["+"], [0, 3])
         self.assertIsNone(frame_survey.part_survey("BD_M_0001", [empty]))
 
+    def test_cloth_means_underscore_cloth_in_the_name(self):
+        self.assertFalse(frame_survey.is_cloth("cloth_back"))
+        self.assertFalse(frame_survey.is_cloth("Cloth"))
+        self.assertTrue(frame_survey.is_cloth("Fabric_Cloth"))
+        self.assertTrue(frame_survey.is_cloth("x_cloth_2side"))
+
     def test_cloth_split_and_exceptions(self):
         parts = [frame_survey.part_survey("BD_M_0000", [self.mesh("Fabric"), self.mesh("Fabric_Cloth", flip_w=True)]),
                  frame_survey.part_survey("WP_A_0000", [self.mesh("Metal")])]
