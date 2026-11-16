@@ -1,6 +1,27 @@
 {
  "parts": [
   {
+   "name": "c0000",
+   "testable": true,
+   "up_y": 1.44699583,
+   "forward_z": -0.134705124,
+   "left_pairs": {
+    "Clavicle": 0.043549996,
+    "UpperArm": 0.34313366,
+    "Forearm": 0.7419434199999999,
+    "Hand": 1.06866324,
+    "Thigh": 0.20669798,
+    "Calf": 0.206697915,
+    "Foot": 0.20669785000000002
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
    "name": "FC_F_0000",
    "testable": true,
    "up_y": 1.44699543,

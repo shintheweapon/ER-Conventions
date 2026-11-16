@@ -105,7 +105,7 @@ def test_the_driver_starts_the_dumper_by_its_full_path(tmp_path, monkeypatch):
     monkeypatch.setattr(survey.subprocess, "run", run)
     monkeypatch.setattr(winding, "RESULTS", str(tmp_path / "winding_survey.json"))
     monkeypatch.chdir(tmp_path)
-    failed = survey.main("flverdump.exe", str(tmp_path / "parts"), winding)
+    failed = survey.main("flverdump.exe", [str(tmp_path / "parts")], winding)
     assert started == [str(dumper)]
     assert failed == ["BD_M_0000: not a FLVER"]
 

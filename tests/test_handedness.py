@@ -89,19 +89,22 @@ def test_the_driver_asks_the_dumper_for_nodes(tmp_path, monkeypatch):
 
     monkeypatch.setattr(survey.subprocess, "run", run)
     monkeypatch.setattr(handedness, "RESULTS", str(tmp_path / "handedness_survey.json"))
-    assert survey.main(str(tmp_path / "flverdump.exe"), str(tmp_path / "parts"), handedness) == []
+    assert survey.main(str(tmp_path / "flverdump.exe"), [str(tmp_path / "parts")], handedness) == []
     assert commands[0][3:] == ["nodes"]
     assert handedness.load() == [{"name": "FC_A_0000", "testable": False,
                                   "missing": ["Head", "L_Foot", "L_Toe0", "a left/right pair"]}]
     assert survey.SURVEYS["handedness"] == "checks.handedness"
 
 
-def test_the_driver_reads_only_the_face_parts(tmp_path, monkeypatch):
+def test_the_driver_reads_only_the_named_files(tmp_path, monkeypatch):
     from checks import survey
     (tmp_path / "flverdump.exe").write_bytes(b"")
     (tmp_path / "parts" / "sub").mkdir(parents=True)
-    for name in ("FC_F_0000.flver", "sub/fc_m_0001.flver", "WP_A_0000.flver", "BD_F_fc_0000.flver"):
-        (tmp_path / "parts" / name).write_bytes(b"")
+    (tmp_path / "chr" / "c0000-chrbnd-dcx").mkdir(parents=True)
+    for name in ("parts/FC_F_0000.flver", "parts/sub/fc_m_0001.flver", "parts/WP_A_0000.flver",
+                 "parts/BD_F_fc_0000.flver", "chr/c0000-chrbnd-dcx/c0000.flver", "chr/c00001.flver",
+                 "chr/c0001.flver"):
+        (tmp_path / name).write_bytes(b"")
     read = []
 
     class Done:
@@ -115,10 +118,34 @@ def test_the_driver_reads_only_the_face_parts(tmp_path, monkeypatch):
 
     monkeypatch.setattr(survey.subprocess, "run", run)
     monkeypatch.setattr(handedness, "RESULTS", str(tmp_path / "handedness_survey.json"))
-    assert handedness.FILE_PREFIXES == ("fc_",)
-    assert survey.main(str(tmp_path / "flverdump.exe"), str(tmp_path / "parts"), handedness) == []
-    assert sorted(read) == ["FC_F_0000.flver", "fc_m_0001.flver"]
-    assert [p["name"] for p in handedness.load()] == ["FC_F_0000", "fc_m_0001"]
+    assert handedness.FILE_PREFIXES == ("fc_", "c0000.")
+    folders = [str(tmp_path / "parts"), str(tmp_path / "chr")]
+    assert survey.main(str(tmp_path / "flverdump.exe"), folders, handedness) == []
+    assert sorted(read) == ["FC_F_0000.flver", "c0000.flver", "fc_m_0001.flver"]
+    assert [p["name"] for p in handedness.load()] == ["c0000", "FC_F_0000", "fc_m_0001"]
+    assert os.path.exists(tmp_path / "parts" / "handedness_progress.jsonl")
+    assert not os.path.exists(tmp_path / "chr" / "handedness_progress.jsonl")
+
+
+def test_survey_paths_first_folder_wins(tmp_path):
+    from checks import survey
+    (tmp_path / "parts").mkdir()
+    (tmp_path / "chr").mkdir()
+    for name in ("parts/FC_F_0000.flver", "parts/WP_A_0000.flver", "chr/c0000.flver", "chr/c0001.flver",
+                 "chr/fc_f_0000.flver"):
+        (tmp_path / name).write_bytes(b"")
+    paths = survey.survey_paths([str(tmp_path / "parts"), str(tmp_path / "chr")], handedness)
+    assert [os.path.relpath(p, tmp_path) for p in paths] == [os.path.join("parts", "FC_F_0000.flver"),
+                                                             os.path.join("chr", "c0000.flver")]
+
+
+def test_a_missing_second_folder_stops_before_writing(tmp_path):
+    from checks import survey
+    (tmp_path / "flverdump.exe").write_bytes(b"")
+    (tmp_path / "parts").mkdir()
+    with pytest.raises(FileNotFoundError):
+        survey.main(str(tmp_path / "flverdump.exe"), [str(tmp_path / "parts"), str(tmp_path / "chr")], handedness)
+    assert os.listdir(tmp_path / "parts") == []
 
 
 def chain(nodes, flags=None):
@@ -131,23 +158,23 @@ def chain(nodes, flags=None):
 
 
 def test_switched_on_bones_are_testable():
-    result = handedness.part_survey("c0000", chain(FLVER_LIKE))
+    result = handedness.part_survey("FC_M_0000", chain(FLVER_LIKE))
     assert (result["testable"], result["handedness"]) == (True, "left")
 
 
 def test_a_switched_off_bone_is_not_used():
-    result = handedness.part_survey("c0000", chain(FLVER_LIKE, {"L_Foot": 1}))
-    assert result == {"name": "c0000", "testable": False, "missing": ["L_Foot switched off"]}
+    result = handedness.part_survey("FC_M_0000", chain(FLVER_LIKE, {"L_Foot": 1}))
+    assert result == {"name": "FC_M_0000", "testable": False, "missing": ["L_Foot switched off"]}
 
 
 def test_a_switched_off_ancestor_switches_the_bones_off():
-    result = handedness.part_survey("c0000", chain(FLVER_LIKE, {"Root": 9}))
+    result = handedness.part_survey("FC_M_0000", chain(FLVER_LIKE, {"Root": 9}))
     assert result["missing"] == ["Head switched off", "L_Foot switched off", "L_Toe0 switched off",
                                  "a left/right pair"]
 
 
 def test_switched_off_pairs_do_not_count():
-    result = handedness.part_survey("c0000", chain(FLVER_LIKE, {"L_Hand": 1, "R_Thigh": 1}))
+    result = handedness.part_survey("FC_M_0000", chain(FLVER_LIKE, {"L_Hand": 1, "R_Thigh": 1}))
     assert result["missing"] == ["a left/right pair"]
 
 

@@ -164,7 +164,7 @@ class TestSurveyDriver(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as root:
             with self.assertRaises(FileNotFoundError):
-                survey.main(os.path.join(root, "flverdump.exe"), root, frame_survey)
+                survey.main(os.path.join(root, "flverdump.exe"), [root], frame_survey)
             self.assertEqual(os.listdir(root), [])
 
     def test_each_survey_has_its_own_progress_file(self):

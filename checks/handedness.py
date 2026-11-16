@@ -1,7 +1,7 @@
 """
-The handedness survey: for every face part (``FC_*``), which way the
-character stands, faces and has its left side, and so whether FLVER space is
-left- or right-handed.
+The handedness survey: for the face parts (``FC_*``) and the player model
+(``c0000``), which way the character stands, faces and has its left side, and
+so whether FLVER space is left- or right-handed.
 
 From the bones' world positions:
 
@@ -20,13 +20,12 @@ Only switched-on bones count: a bone whose flags have the Disabled bit (1), or
 that has such an ancestor, keeps its own offset but no pose. A model is
 testable when it has Head, L_Foot, L_Toe0 and at least one pair, all switched
 on; other models are listed as not testable with the bones they lack or that
-are switched off. Only the face parts are read (``FILE_PREFIXES``): they carry
-the whole skeleton with the needed bones switched on, while most other part
-files keep the bones they don't use switched off and unparented.
+are switched off. The files read are those whose name starts with one of
+``FILE_PREFIXES``: the face parts (``fc_``) and ``c0000.flver``.
 
-Run it through ``python -m checks.survey handedness <dumper> <parts folder>``,
-which dumps the nodes (``DUMP_MODE``) of each file whose name starts with one of
-``FILE_PREFIXES``; it writes
+Run it through
+``python -m checks.survey handedness <dumper> <parts folder> <chr folder>``,
+which dumps the nodes (``DUMP_MODE``) of those files; it writes
 ``results/handedness_survey.json``, names and numbers only, no paths.
 """
 
@@ -37,7 +36,7 @@ from collections import Counter
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 RESULTS = os.path.join(RESULTS_DIR, "handedness_survey.json")
 DUMP_MODE = "nodes"
-FILE_PREFIXES = ("fc_",)
+FILE_PREFIXES = ("fc_", "c0000.")
 REQUIRED = ("Head", "L_Foot", "L_Toe0")
 PAIRS = ("Clavicle", "UpperArm", "Forearm", "Hand", "Thigh", "Calf", "Foot")
 DISABLED = 1

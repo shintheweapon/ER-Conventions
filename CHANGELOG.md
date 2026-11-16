@@ -3,14 +3,15 @@
 ## Unreleased
 
 - The table gains handedness, winding, backface culling, UseBoneWeights, NormalW and the Bitangent field, from the
-  winding survey of every part and the handedness survey of the face parts; results per mesh in `winding.csv` and per
-  face part in `handedness.csv`.
+  winding survey of every part and the handedness survey of the face parts and the player model; results per mesh in
+  `winding.csv` and per model in `handedness.csv`.
 
 - The winding survey (`checks/winding.py`): per face set, triangles wound with and against their stored normals, by
   level of detail, motion blur and backface culling, with the Bitangent, NormalW and UseBoneWeights values per mesh.
 - The handedness survey (`checks/handedness.py`): up, facing and left from the switched-on bones of every face part
-  (`FC_*`); face parts without those bones are listed as not testable. The survey driver asks the dumper for nodes
-  when a survey sets `DUMP_MODE`, and reads only the files a survey names in `FILE_PREFIXES`.
+  (`FC_*`) and the player model (`c0000`); models without those bones are listed as not testable. The survey driver
+  takes one or more folders, asks the dumper for nodes when a survey sets `DUMP_MODE`, and reads only the files a
+  survey names in `FILE_PREFIXES`.
 - The dumper also writes UseBoneWeights, NormalW, Bitangent and every face set (flags, culling, triangles), and, with
   `nodes`, each node's world position, flags and parent; in names, double quotes become ' and backslashes and
   control characters are escaped.

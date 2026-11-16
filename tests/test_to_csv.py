@@ -115,12 +115,13 @@ def test_handedness_numbers_in_the_table(table):
             and int(row["left_pairs_at_plus_x"]) == len(row["left_pairs"].split())]
     pairs = {len(row["left_pairs"].split()) for row in testable}
     untestable = [row for row in rows if row["testable"] == "no"]
-    assert all(row["part"].upper().startswith("FC_") for row in rows)
+    assert all(row["part"].upper().startswith("FC_") or row["part"] == "c0000" for row in rows)
+    assert "c0000" in {row["part"] for row in testable}
     assert len(pairs) == 1 and len(untestable) == 1
-    assert f"{len(left)} of {len(testable)} testable face parts (FC_*" in table
+    assert f"{len(left)} of {len(testable)} testable models (files used: the face parts FC_* and c0000)" in table
     assert f"{testable[0]['left_pairs_at_plus_x']} of {pairs.pop()} left bones at +X" in table
-    assert f"{untestable[0]['part']} not testable (foot bones switched off)" in table
-    assert untestable[0]["missing_bones"] == "L_Foot switched off; L_Toe0 switched off"
+    missing = untestable[0]["missing_bones"].replace(" switched off", "").split("; ")
+    assert f"{untestable[0]['part']} not testable ({' and '.join(missing)} switched off)" in table
 
 
 def test_winding_numbers_in_the_table(table):

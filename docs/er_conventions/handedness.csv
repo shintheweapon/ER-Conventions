@@ -1,4 +1,5 @@
 part,testable,missing_bones,head_above_foot_y,toe_ahead_of_foot_z,left_pairs_at_plus_x,left_pairs,handedness
+c0000,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
 FC_F_0000,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
 FC_F_0001,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
 FC_F_0002,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
