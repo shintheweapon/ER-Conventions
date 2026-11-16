@@ -21,8 +21,8 @@ value and N the stored normal; an island is mirrored when its texture appears fl
 | W rule | W = -1 on unmirrored islands, +1 on mirrored ones (W(N x T) points along +U) |
 | W on _cloth meshes | W = -1 everywhere, mirrored or not |
 | Handedness | left-handed: up +Y, the character faces -Z, its left side is at +X |
-| Winding | viewed with the triangle's stored normals pointing toward you, the corners run anticlockwise in the game's left-handed space; Blender's front faces also run anticlockwise, but in a right-handed space, so a mesh moved between the two needs one mirror (one axis flipped) |
-| Backface culling | on for some meshes and off for others (the CullBackfaces flag); meshes of both kinds use the winding in the Winding row |
+| Front face (winding) | viewed with the triangle's stored normals pointing toward you, the corners run anticlockwise in the game's left-handed space; Blender's front faces also run anticlockwise, but in a right-handed space, so a mesh moved between the two needs one mirror (one axis flipped) |
+| Backface culling | on for some meshes and off for others (the CullBackfaces flag); meshes of both kinds use the corner order in the Front face (winding) row |
 | UseBoneWeights | on for skinned meshes |
 | NormalW (the normal's fourth value) | 0 when UseBoneWeights is on |
 | Bitangent field | most often (0, 0, 0, 0) |
