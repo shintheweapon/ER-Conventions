@@ -6,6 +6,8 @@
 - Cloth meshes are the meshes with "_cloth" in the material name (was "cloth"); the row "W on cloth meshes" is now
   "W on _cloth meshes", and the `cloth_name` column of `tangent_frames.csv` is now `cloth_material`.
 - The table notes are shorter.
+- The Winding row gives the winding in the game's left-handed space and how it compares with Blender; the Backface
+  culling row says what is on and off.
 
 - The table gains handedness, winding, backface culling, UseBoneWeights, NormalW and the Bitangent field, from the
   winding survey of every part and the handedness survey of the face parts and the player model; results per mesh in
