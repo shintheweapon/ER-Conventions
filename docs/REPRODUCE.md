@@ -90,7 +90,8 @@ the machine the results came from.
 
 It counts, for every face set of every mesh, the triangles wound with and against their stored normals, by level of
 detail, motion blur and backface culling, and records the Bitangent, NormalW and UseBoneWeights values. It rewrites
-`results/winding_survey.json` and keeps its progress in `winding_progress.jsonl` inside the parts folder.
+`results/winding_survey.json` and keeps its progress in `winding_progress.jsonl` inside the parts folder. It took about
+10 minutes for 1,536 FLVER files on the machine the results came from.
 
 ## 8. The handedness check
 

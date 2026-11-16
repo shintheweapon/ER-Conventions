@@ -113,3 +113,10 @@ def test_the_driver_starts_the_dumper_by_its_full_path(tmp_path, monkeypatch):
 def test_the_driver_knows_the_survey():
     assert survey.SURVEYS["winding"] == "checks.winding"
     assert survey.progress_name(winding) == "winding_progress.jsonl"
+
+
+def test_committed_survey_has_no_paths():
+    for part in winding.load():
+        assert "/" not in part["name"] and "\\" not in part["name"] and ":" not in part["name"]
+        for entry in part["meshes"]:
+            assert not any(c in entry["mtd"] for c in "/\:"), entry["mtd"]

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The table gains handedness, winding, backface culling, UseBoneWeights, NormalW and the Bitangent field, from the
+  winding survey of every part and the handedness check of FC_F_0000; results per mesh in `winding.csv`, the
+  handedness result in `handedness.csv`.
+
 - The winding survey (`checks/winding.py`): per face set, triangles wound with and against their stored normals, by
   level of detail, motion blur and backface culling, with the Bitangent, NormalW and UseBoneWeights values per mesh.
 - The handedness check (`checks/handedness.py`): up, facing and left from the bones of one character part, and that
