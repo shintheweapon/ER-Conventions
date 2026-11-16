@@ -12,12 +12,13 @@ that should behave like the vanilla ones.
 
 **Terms.** U and V are the stored UV coordinates (+V runs down the texture); T is the stored tangent, W its fourth
 value and N the stored normal; an island is mirrored when its texture appears flipped.
+Values are measured, on the vanilla files or, for Blender, in Blender, unless marked (inferred).
 
 | Convention | Value | Example deviation and how to fix |
 | --- | --- | --- |
 | Normal-map layout | DirectX: red tilts toward +U, green toward +V (down the image) | **Deviation:** OpenGL layout (green toward -V, up the image). **In game:** raised detail reads as dents along V. **Fix:** invert the green channel. |
 | Tangent direction | T points along +V | **Deviation:** T along +U, the common convention (MikkTSpace, used by Blender; the FBX SDK). **In game:** the normal map is read rotated by 90° or reflected about U = V, so bumps likely catch the light from the side or read as dents. **Fix:** rebuild T along +V, with W from the W rule. |
-| Bitangent field | most often (0, 0, 0, 0) | N/A: vanilla meshes use several values, so there is no single convention to deviate from. |
+| Bitangent | B = W(N x T) (inferred from the stored N, T and W and from in-game tests, not from decompiled shaders) | N/A: B is not stored; it follows from N, T and W. |
 | W (the bitangent sign) | exactly +1 or -1 | N/A: W is written as a sign, so it is +1 or -1. |
 | W rule | W = -1 on unmirrored islands, +1 on mirrored ones (W(N x T) points along +U) | **Deviation:** W = +1 on unmirrored islands. **In game:** detail across U likely looks inverted, because the game reads red along W(N x T). **Fix:** negate W, or rebuild it from the W rule. |
 | W on _cloth meshes | W = -1 everywhere, mirrored or not | **Deviation:** W from the W rule (+1 on mirrored islands). **In game:** may not matter as Havok re-computes at real time. **Fix:** W = -1 on every corner, as on vanilla _cloth meshes. |

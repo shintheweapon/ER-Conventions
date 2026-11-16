@@ -10,7 +10,10 @@
   left-handed space and how it compares with Blender; the Backface culling row says what is on and off.
 - The W row's name says what W is: the bitangent sign.
 - Both tables gain the column Example deviation and how to fix; the root README's table leaves out UseBoneWeights and
-  NormalW, and the Bitangent field row follows Tangent direction.
+  NormalW, and the Bitangent row follows Tangent direction.
+- The Bitangent row, renamed from Bitangent field, gives the inferred equation B = W(N x T); its scope gives the
+  values of the stored Bitangent field.
+- The Terms lines say which Values are measured and mark the inferred one.
 
 - The table gains handedness, winding, backface culling, UseBoneWeights, NormalW and the Bitangent field, from the
   winding survey of every part and the handedness survey of the face parts and the player model; results per mesh in
