@@ -2,8 +2,8 @@
 // flverdump <file.flver> <out.json>        each mesh: material, MTD, node, use_bone_weights; per vertex position,
 //                                          normal, NormalW, tangents (xyzw), Bitangent (xyzw), UVs; the LOD0 triangles;
 //                                          and every face set: flags, cull, strip, triangles.
-// flverdump <file.flver> <out.json> nodes  each node: name and world position (local transforms composed through
-//                                          the parents, as Node.ComputeLocalTransform gives them).
+// flverdump <file.flver> <out.json> nodes  each node: name, flags, parent index and world position (local transforms
+//                                          composed through the parents, as Node.ComputeLocalTransform gives them).
 using System.Globalization;
 using System.Numerics;
 using System.Text;
@@ -12,7 +12,9 @@ using SoulsFormats;
 var flver = FLVER2.Read(args[0]);
 var sb = new StringBuilder();
 string F(float v) => v.ToString("R", CultureInfo.InvariantCulture);
-string Name(string s) => s.Replace("\\", "\\\\").Replace("\"", "'");
+// Names as JSON strings: backslash escaped, double quote as ', control characters as \u00XX
+string Name(string s) => string.Concat(s.Replace("\\", "\\\\").Replace("\"", "'")
+    .Select(c => c < ' ' ? $"\\u{(int)c:x4}" : c.ToString()));
 
 if (args.Length > 2 && args[2] == "nodes")
 {
@@ -27,7 +29,8 @@ if (args.Length > 2 && args[2] == "nodes")
     {
         var p = World(i).Translation;
         if (i > 0) sb.Append(",");
-        sb.Append("{\"name\":\"").Append(Name(flver.Nodes[i].Name)).Append("\",\"world\":[")
+        sb.Append("{\"name\":\"").Append(Name(flver.Nodes[i].Name)).Append("\",\"flags\":").Append((int)flver.Nodes[i].Flags)
+          .Append(",\"parent\":").Append(flver.Nodes[i].ParentIndex).Append(",\"world\":[")
           .Append(F(p.X)).Append(",").Append(F(p.Y)).Append(",").Append(F(p.Z)).Append("]}");
     }
     sb.Append("]");

@@ -51,12 +51,15 @@ def test_winding_rows_add_up_face_sets_of_a_kind():
     assert (row["normal_w_min"], row["normal_w_max"], row["normal_w_values"]) == (0, 0, 1)
 
 
-def test_handedness_row():
-    meshes = [mesh([face_set(AGAINST * 3 + WITH)])]
+def test_handedness_rows_one_per_part():
     nodes = [{"name": name, "world": list(p)} for name, p in FLVER_LIKE.items()]
-    row = dict(zip(to_csv.HANDEDNESS_COLUMNS, to_csv.handedness_rows(handedness.check("FC_F_0000", meshes, nodes))[0]))
-    assert (row["handedness"], row["left_pairs_at_plus_x"], row["lod0_with"], row["lod0_against"]) == ("left", 2, 1, 3)
-    assert row["left_pairs"] == "Hand=1.4000 Thigh=0.2000"
+    parts = [handedness.part_survey("WP_A_0000", []), handedness.part_survey("FC_F_0000", nodes)]
+    rows = [dict(zip(to_csv.HANDEDNESS_COLUMNS, row)) for row in to_csv.handedness_rows(parts)]
+    assert [row["part"] for row in rows] == ["FC_F_0000", "WP_A_0000"]
+    assert (rows[0]["testable"], rows[0]["handedness"], rows[0]["left_pairs_at_plus_x"]) == ("yes", "left", 2)
+    assert rows[0]["left_pairs"] == "Hand=1.4000 Thigh=0.2000"
+    assert (rows[1]["testable"], rows[1]["missing_bones"]) == ("no", "Head; L_Foot; L_Toe0; a left/right pair")
+    assert rows[1]["handedness"] == ""
 
 
 def test_write_csv_has_a_header_and_rows(tmp_path):
@@ -105,12 +108,19 @@ def test_frame_survey_part_values_in_the_table(table):
 
 
 def test_handedness_numbers_in_the_table(table):
-    row = read_csv("handedness.csv")[0]
-    pairs = len(row["left_pairs"].split())
-    assert row["handedness"] == "left"
-    assert float(row["head_above_foot_y"]) > 0 and float(row["toe_ahead_of_foot_z"]) < 0
-    assert f"{row['left_pairs_at_plus_x']} of {pairs} left bones at +X" in table
-    assert f"({row['part']}, which" in table
+    rows = read_csv("handedness.csv")
+    testable = [row for row in rows if row["testable"] == "yes"]
+    left = [row for row in testable if row["handedness"] == "left"
+            and float(row["head_above_foot_y"]) > 0 and float(row["toe_ahead_of_foot_z"]) < 0
+            and int(row["left_pairs_at_plus_x"]) == len(row["left_pairs"].split())]
+    pairs = {len(row["left_pairs"].split()) for row in testable}
+    untestable = [row for row in rows if row["testable"] == "no"]
+    assert all(row["part"].upper().startswith("FC_") for row in rows)
+    assert len(pairs) == 1 and len(untestable) == 1
+    assert f"{len(left)} of {len(testable)} testable face parts (FC_*" in table
+    assert f"{testable[0]['left_pairs_at_plus_x']} of {pairs.pop()} left bones at +X" in table
+    assert f"{untestable[0]['part']} not testable (foot bones switched off)" in table
+    assert untestable[0]["missing_bones"] == "L_Foot switched off; L_Toe0 switched off"
 
 
 def test_winding_numbers_in_the_table(table):

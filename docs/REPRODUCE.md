@@ -93,15 +93,19 @@ detail, motion blur and backface culling, and records the Bitangent, NormalW and
 `results/winding_survey.json` and keeps its progress in `winding_progress.jsonl` inside the parts folder. It took about
 10 minutes for 1,536 FLVER files on the machine the results came from.
 
-## 8. The handedness check
+## 8. The handedness survey
 
 ```
-.venv\Scripts\python -m checks.handedness flverdump\bin\Release\net9.0\flverdump.exe <parts folder>\fc_f_0000-partsbnd-dcx\FC_F_0000.flver
+.venv\Scripts\python -m checks.survey handedness flverdump\bin\Release\net9.0\flverdump.exe <parts folder>
 ```
 
-It reads the bones of FC_F_0000 (a face part that carries the whole skeleton): which way is up, which way the
-character faces and which side is its left, and from those whether FLVER space is left- or right-handed. It also
-counts that part's winding. It prints and rewrites `results/handedness.json`.
+It reads only the face parts, the files whose names start with `fc_` (16 of them): they carry the whole skeleton with
+the bones it needs switched on, while most other part files keep the bones they don't use switched off. For each one it
+reads the switched-on bones' world positions: which way is up, which way the character faces and which side is its
+left, and from those whether FLVER space is left- or right-handed. A face part without the bones it needs is listed as
+not testable, with the bones it lacks or that are switched off. It rewrites `results/handedness_survey.json` and keeps
+its progress in `handedness_progress.jsonl` inside the parts folder. It took a few seconds on the machine the results
+came from.
 
 ## 9. The CSV files
 

@@ -1,7 +1,7 @@
 """
-The handedness check on one character part: which way the character stands,
-faces and has its left side, and so whether FLVER space is left- or
-right-handed; plus how its LOD0 triangles are wound.
+The handedness survey: for every face part (``FC_*``), which way the
+character stands, faces and has its left side, and so whether FLVER space is
+left- or right-handed.
 
 From the bones' world positions:
 
@@ -16,22 +16,56 @@ those point along +X, +Y and +Z (or any set of signs whose product is +1),
 x right, y up and z into the screen hold, which is a left-handed system; a
 product of -1 is right-handed.
 
-Run ``python -m checks.handedness <flverdump executable> <part .flver>``; it
-writes ``results/handedness.json``. The FC_F_0000 face part carries a full
-body skeleton and is the part used.
+Only switched-on bones count: a bone whose flags have the Disabled bit (1), or
+that has such an ancestor, keeps its own offset but no pose. A model is
+testable when it has Head, L_Foot, L_Toe0 and at least one pair, all switched
+on; other models are listed as not testable with the bones they lack or that
+are switched off. Only the face parts are read (``FILE_PREFIXES``): they carry
+the whole skeleton with the needed bones switched on, while most other part
+files keep the bones they don't use switched off and unparented.
+
+Run it through ``python -m checks.survey handedness <dumper> <parts folder>``,
+which dumps the nodes (``DUMP_MODE``) of each file whose name starts with one of
+``FILE_PREFIXES``; it writes
+``results/handedness_survey.json``, names and numbers only, no paths.
 """
 
 import json
 import os
-import subprocess
-import sys
-import tempfile
-
-from checks import winding
+from collections import Counter
 
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
-RESULTS = os.path.join(RESULTS_DIR, "handedness.json")
+RESULTS = os.path.join(RESULTS_DIR, "handedness_survey.json")
+DUMP_MODE = "nodes"
+FILE_PREFIXES = ("fc_",)
+REQUIRED = ("Head", "L_Foot", "L_Toe0")
 PAIRS = ("Clavicle", "UpperArm", "Forearm", "Hand", "Thigh", "Calf", "Foot")
+DISABLED = 1
+
+
+def switched_on(nodes):
+    """
+    The names of the nodes that are switched on, with every ancestor switched on too.
+
+    Parameters
+    ----------
+    nodes : list of dict
+        The dumped nodes: ``name``, and ``flags`` and ``parent`` (index, -1
+        for none). A node without ``flags`` counts as switched on.
+
+    Returns
+    -------
+    set of str
+    """
+    def on(index, seen=()):
+        if index < 0 or index >= len(nodes):
+            return True
+        node = nodes[index]
+        if node.get("flags", 0) & DISABLED or index in seen:
+            return False
+        return on(node.get("parent", -1), seen + (index,))
+
+    return {node["name"] for index, node in enumerate(nodes) if on(index)}
 
 
 def sign(value):
@@ -73,73 +107,81 @@ def axes(nodes):
             "handedness": None if product == 0 else ("left" if product > 0 else "right")}
 
 
-def lod0_winding(meshes):
+def part_survey(name, nodes):
     """
-    Triangles of the LOD0 face sets (no motion blur) wound with and against their normals, over all meshes.
-
-    Returns
-    -------
-    dict
-        ``with``, ``against``, ``skipped``.
-    """
-    counts = {"with": 0, "against": 0, "skipped": 0}
-    part = winding.part_survey("part", meshes)
-    for mesh in part["meshes"] if part else []:
-        for fs in mesh["face_sets"]:
-            if fs["lod"] == 0 and not fs["motion_blur"]:
-                for key in counts:
-                    counts[key] += fs[key]
-    return counts
-
-
-def check(name, meshes, nodes):
-    """
-    The handedness result of one part.
+    The handedness of one model.
 
     Parameters
     ----------
     name : str
-    meshes : list of dict
-        The dumped meshes.
+        The model's file name without its extension.
     nodes : list of dict
-        The dumped nodes: ``name`` and ``world`` (x, y, z).
+        The dumped nodes: ``name``, ``world`` (x, y, z), ``flags`` and
+        ``parent``.
 
     Returns
     -------
     dict
-        ``part``, the fields of ``axes`` and ``winding`` (see ``lod0_winding``).
+        ``name`` and ``testable``; when testable, the fields of ``axes``
+        (from switched-on bones only); otherwise ``missing``: each bone of
+        ``REQUIRED`` it lacks, or ``"<bone> switched off"``, and
+        ``"a left/right pair"`` when no pair of ``PAIRS`` is present and
+        switched on.
     """
-    result = {"part": name}
-    result.update(axes({node["name"]: node["world"] for node in nodes}))
-    result["winding"] = lod0_winding(meshes)
+    present = {node["name"] for node in nodes}
+    on = switched_on(nodes)
+    missing = [bone if bone not in present else f"{bone} switched off" for bone in REQUIRED if bone not in on]
+    if not any("L_" + p in on and "R_" + p in on for p in PAIRS):
+        missing.append("a left/right pair")
+    if missing:
+        return {"name": name, "testable": False, "missing": missing}
+    result = {"name": name, "testable": True}
+    result.update(axes({node["name"]: node["world"] for node in nodes if node["name"] in on}))
     return result
 
 
-def main(dumper, flver):
+def summary(parts):
     """
-    Dump one part's meshes and nodes, check it and write ``results/handedness.json``.
+    The survey in numbers.
+
+    Parameters
+    ----------
+    parts : list of dict
+        From ``part_survey``.
 
     Returns
     -------
     dict
-        The result written.
+        ``testable``, ``handedness`` (count per result over the testable
+        parts), ``not_testable`` (count per file-name prefix).
     """
-    dumper = os.path.abspath(dumper)  # Windows does not start a relative path written with forward slashes
-    name = os.path.splitext(os.path.basename(flver))[0]
-    with tempfile.TemporaryDirectory() as folder:
-        meshes_path, nodes_path = os.path.join(folder, "meshes.json"), os.path.join(folder, "nodes.json")
-        subprocess.run([dumper, flver, meshes_path], check=True, capture_output=True)
-        subprocess.run([dumper, flver, nodes_path, "nodes"], check=True, capture_output=True)
-        with open(meshes_path, encoding="utf-8") as file:
-            meshes = json.load(file)
-        with open(nodes_path, encoding="utf-8") as file:
-            nodes = json.load(file)
-    result = check(name, meshes, nodes)
+    testable = [p for p in parts if p["testable"]]
+    return {"testable": len(testable), "handedness": dict(Counter(p["handedness"] for p in testable)),
+            "not_testable": dict(Counter(p["name"][:2].upper() for p in parts if not p["testable"]))}
+
+
+def write(parts):
+    """
+    Write the survey, parts sorted by name, to ``results/handedness_survey.json``.
+
+    Parameters
+    ----------
+    parts : list of dict
+        From ``part_survey``.
+    """
     with open(RESULTS, "w", encoding="utf-8", newline="\n") as file:
-        json.dump(result, file, indent=1)
+        json.dump({"parts": sorted(parts, key=lambda part: part["name"].lower())}, file, indent=1)
         file.write("\n")
-    return result
 
 
-if __name__ == "__main__":
-    print(json.dumps(main(sys.argv[1], sys.argv[2]), indent=1))
+def load():
+    """
+    The committed survey.
+
+    Returns
+    -------
+    list of dict
+        The parts.
+    """
+    with open(RESULTS, encoding="utf-8") as file:
+        return json.load(file)["parts"]

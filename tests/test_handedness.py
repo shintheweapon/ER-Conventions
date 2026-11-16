@@ -1,9 +1,10 @@
-"""The handedness check on a hand-built skeleton."""
+"""The handedness survey on hand-built skeletons."""
+
+import os
 
 import pytest
 
 from checks import handedness
-from test_winding import AGAINST, WITH, face_set, mesh
 
 # A character standing along +Y, facing -Z, its left side at +X: FLVER's measured convention
 FLVER_LIKE = {"Head": (0.0, 1.6, 0.0), "L_Foot": (0.1, 0.1, 0.06), "L_Toe0": (0.1, 0.0, -0.07),
@@ -13,6 +14,10 @@ FLVER_LIKE = {"Head": (0.0, 1.6, 0.0), "L_Foot": (0.1, 0.1, 0.06), "L_Toe0": (0.
 
 def mirrored(nodes, axis):
     return {name: tuple(-c if k == axis else c for k, c in enumerate(p)) for name, p in nodes.items()}
+
+
+def dump(nodes):
+    return [{"name": name, "world": list(p)} for name, p in nodes.items()]
 
 
 def test_flver_like_skeleton_is_left_handed():
@@ -36,10 +41,116 @@ def test_missing_bone_raises():
         handedness.axes({"Head": (0.0, 1.0, 0.0)})
 
 
-def test_check_adds_the_lod0_winding():
-    meshes = [mesh([face_set(AGAINST * 3 + WITH), face_set(WITH * 5, flags=0x01000000)])]
-    nodes = [{"name": name, "world": list(p)} for name, p in FLVER_LIKE.items()]
-    result = handedness.check("FC_F_0000", meshes, nodes)
-    assert result["part"] == "FC_F_0000"
-    assert result["handedness"] == "left"
-    assert result["winding"] == {"with": 1, "against": 3, "skipped": 0}
+def test_part_survey_of_a_skeleton():
+    result = handedness.part_survey("BD_M_0000", dump(FLVER_LIKE))
+    assert (result["name"], result["testable"], result["handedness"]) == ("BD_M_0000", True, "left")
+
+
+@pytest.mark.parametrize("nodes, missing", [
+    ({"Head": (0.0, 1.6, 0.0)}, ["L_Foot", "L_Toe0", "a left/right pair"]),
+    ({}, ["Head", "L_Foot", "L_Toe0", "a left/right pair"]),
+    ({k: v for k, v in FLVER_LIKE.items() if not k.startswith("R_")}, ["a left/right pair"]),
+])
+def test_parts_without_the_bones_are_not_testable(nodes, missing):
+    assert handedness.part_survey("FG_A_0000", dump(nodes)) == {"name": "FG_A_0000", "testable": False,
+                                                                "missing": missing}
+
+
+def test_summary():
+    parts = [handedness.part_survey("BD_M_0000", dump(FLVER_LIKE)),
+             handedness.part_survey("HD_M_0000", dump(mirrored(FLVER_LIKE, 0))),
+             handedness.part_survey("WP_A_0000", []), handedness.part_survey("wp_a_0001", []),
+             handedness.part_survey("FG_A_0000", dump({"Head": (0.0, 1.6, 0.0)}))]
+    assert handedness.summary(parts) == {"testable": 2, "handedness": {"left": 1, "right": 1},
+                                         "not_testable": {"WP": 2, "FG": 1}}
+
+
+def test_write_and_load(tmp_path, monkeypatch):
+    monkeypatch.setattr(handedness, "RESULTS", str(tmp_path / "handedness_survey.json"))
+    handedness.write([handedness.part_survey("wp_b", []), handedness.part_survey("BD_A", dump(FLVER_LIKE))])
+    assert [p["name"] for p in handedness.load()] == ["BD_A", "wp_b"]
+
+
+def test_the_driver_asks_the_dumper_for_nodes(tmp_path, monkeypatch):
+    from checks import survey
+    (tmp_path / "flverdump.exe").write_bytes(b"")
+    (tmp_path / "parts").mkdir()
+    (tmp_path / "parts" / "FC_A_0000.flver").write_bytes(b"")
+    commands = []
+
+    class Done:
+        returncode, stderr = 0, ""
+
+    def run(command, **_):
+        commands.append(command)
+        with open(command[2], "w", encoding="utf-8") as file:
+            file.write("[]")
+        return Done()
+
+    monkeypatch.setattr(survey.subprocess, "run", run)
+    monkeypatch.setattr(handedness, "RESULTS", str(tmp_path / "handedness_survey.json"))
+    assert survey.main(str(tmp_path / "flverdump.exe"), str(tmp_path / "parts"), handedness) == []
+    assert commands[0][3:] == ["nodes"]
+    assert handedness.load() == [{"name": "FC_A_0000", "testable": False,
+                                  "missing": ["Head", "L_Foot", "L_Toe0", "a left/right pair"]}]
+    assert survey.SURVEYS["handedness"] == "checks.handedness"
+
+
+def test_the_driver_reads_only_the_face_parts(tmp_path, monkeypatch):
+    from checks import survey
+    (tmp_path / "flverdump.exe").write_bytes(b"")
+    (tmp_path / "parts" / "sub").mkdir(parents=True)
+    for name in ("FC_F_0000.flver", "sub/fc_m_0001.flver", "WP_A_0000.flver", "BD_F_fc_0000.flver"):
+        (tmp_path / "parts" / name).write_bytes(b"")
+    read = []
+
+    class Done:
+        returncode, stderr = 0, ""
+
+    def run(command, **_):
+        read.append(os.path.basename(command[1]))
+        with open(command[2], "w", encoding="utf-8") as file:
+            file.write("[]")
+        return Done()
+
+    monkeypatch.setattr(survey.subprocess, "run", run)
+    monkeypatch.setattr(handedness, "RESULTS", str(tmp_path / "handedness_survey.json"))
+    assert handedness.FILE_PREFIXES == ("fc_",)
+    assert survey.main(str(tmp_path / "flverdump.exe"), str(tmp_path / "parts"), handedness) == []
+    assert sorted(read) == ["FC_F_0000.flver", "fc_m_0001.flver"]
+    assert [p["name"] for p in handedness.load()] == ["FC_F_0000", "fc_m_0001"]
+
+
+def chain(nodes, flags=None):
+    """Nodes in a parent chain Root -> each bone, with flags per name (default 8, a switched-on bone)."""
+    flags = flags or {}
+    dumped = [{"name": "Root", "world": [0.0, 0.0, 0.0], "flags": flags.get("Root", 8), "parent": -1}]
+    for name, p in nodes.items():
+        dumped.append({"name": name, "world": list(p), "flags": flags.get(name, 8), "parent": 0})
+    return dumped
+
+
+def test_switched_on_bones_are_testable():
+    result = handedness.part_survey("c0000", chain(FLVER_LIKE))
+    assert (result["testable"], result["handedness"]) == (True, "left")
+
+
+def test_a_switched_off_bone_is_not_used():
+    result = handedness.part_survey("c0000", chain(FLVER_LIKE, {"L_Foot": 1}))
+    assert result == {"name": "c0000", "testable": False, "missing": ["L_Foot switched off"]}
+
+
+def test_a_switched_off_ancestor_switches_the_bones_off():
+    result = handedness.part_survey("c0000", chain(FLVER_LIKE, {"Root": 9}))
+    assert result["missing"] == ["Head switched off", "L_Foot switched off", "L_Toe0 switched off",
+                                 "a left/right pair"]
+
+
+def test_switched_off_pairs_do_not_count():
+    result = handedness.part_survey("c0000", chain(FLVER_LIKE, {"L_Hand": 1, "R_Thigh": 1}))
+    assert result["missing"] == ["a left/right pair"]
+
+
+def test_switched_on_ignores_loops():
+    looped = [{"name": "A", "flags": 8, "parent": 1}, {"name": "B", "flags": 8, "parent": 0}]
+    assert handedness.switched_on(looped) == set()

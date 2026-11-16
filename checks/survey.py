@@ -3,9 +3,12 @@ The survey driver: every FLVER under a folder of unpacked game parts is dumped
 as JSON with the dumper in ``flverdump/`` and checked by one survey module, and
 that module writes its results.
 
-A survey module provides ``part_survey(name, meshes)`` (the result for one
-part, or None) and ``write(parts)``. ``frame_survey`` is one; others are listed
-in ``SURVEYS``.
+A survey module provides ``part_survey(name, dump)`` (the result for one part,
+or None; the dump is the meshes, or the nodes when the module sets
+``DUMP_MODE = "nodes"``) and ``write(parts)``. A module that sets
+``FILE_PREFIXES`` (a tuple of strings) gets only the FLVERs whose file name
+starts with one of them, case ignored. ``frame_survey`` is one; others are
+listed in ``SURVEYS``.
 
 Run ``python -m checks.survey <survey> <flverdump executable> <folder>``, for
 example ``python -m checks.survey frames ...``. Progress is kept in
@@ -19,7 +22,7 @@ import os
 import subprocess
 import sys
 
-SURVEYS = {"frames": "checks.frame_survey", "winding": "checks.winding"}
+SURVEYS = {"frames": "checks.frame_survey", "winding": "checks.winding", "handedness": "checks.handedness"}
 DUMP = "survey_dump.json"
 
 
@@ -99,12 +102,16 @@ def main(dumper, folder, survey):
         with open(progress_path, encoding="utf-8") as file:
             done = {json.loads(line)["file"] for line in file}
     paths = flver_paths(folder)
+    prefixes = tuple(prefix.lower() for prefix in getattr(survey, "FILE_PREFIXES", ()) or ())
+    if prefixes:
+        paths = [path for path in paths if os.path.basename(path).lower().startswith(prefixes)]
+    mode = [survey.DUMP_MODE] if getattr(survey, "DUMP_MODE", None) else []
     with open(progress_path, "a", encoding="utf-8") as progress:
         for index, path in enumerate(paths, 1):
             name = os.path.splitext(os.path.basename(path))[0]
             if name in done:
                 continue
-            run = subprocess.run([dumper, path, dump_path], capture_output=True, text=True)
+            run = subprocess.run([dumper, path, dump_path] + mode, capture_output=True, text=True)
             if run.returncode != 0:
                 lines = run.stderr.strip().splitlines()
                 entry = {"file": name, "survey": None, "error": lines[-1] if lines else str(run.returncode)}

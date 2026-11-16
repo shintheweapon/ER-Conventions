@@ -1,2 +1,17 @@
-part,head_above_foot_y,toe_ahead_of_foot_z,left_pairs_at_plus_x,left_pairs,handedness,lod0_with,lod0_against,lod0_skipped
-FC_F_0000,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left,14,24641,0
+part,testable,missing_bones,head_above_foot_y,toe_ahead_of_foot_z,left_pairs_at_plus_x,left_pairs,handedness
+FC_F_0000,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_F_0001,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_F_0002,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_F_0100,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_F_0101,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_F_0102,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_M_0000,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_M_0000_M,yes,,1.4704,-0.1347,7,Clavicle=0.1095 UpperArm=0.3422 Forearm=0.9062 Hand=1.4669 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_M_0001,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_M_0002,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_M_0090,yes,,1.4229,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_M_0100,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_M_0101,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_M_0102,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_M_0105,yes,,1.447,-0.1347,7,Clavicle=0.0435 UpperArm=0.3431 Forearm=0.7419 Hand=1.0687 Thigh=0.2067 Calf=0.2067 Foot=0.2067,left
+FC_M_0202,no,L_Foot switched off; L_Toe0 switched off,,,,,

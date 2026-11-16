@@ -1,14 +1,13 @@
 """
 The committed results as CSV files for a spreadsheet: one row per normal map
 for the layout check, one row per mesh for the tangent-frame and winding
-surveys, and one row for the handedness check.
+surveys, and one row per part for the handedness survey.
 
 Run ``python -m checks.to_csv`` to rewrite the CSV files in
 ``docs/er_conventions/`` from the JSON files in ``results/``.
 """
 
 import csv
-import json
 import os
 
 from checks import frame_survey, handedness, layout, winding
@@ -27,8 +26,8 @@ WINDING_COLUMNS = (("part", "mesh", "material", "material_file", "use_bone_weigh
                    + tuple(f"{'mb_' if blur else ''}lod{lod}_{count}" for lod, blur in KINDS
                            for count in ("with", "against", "skipped"))
                    + ("bitangent_most_common", "bitangent_values", "normal_w_min", "normal_w_max", "normal_w_values"))
-HANDEDNESS_COLUMNS = ("part", "head_above_foot_y", "toe_ahead_of_foot_z", "left_pairs_at_plus_x", "left_pairs",
-                      "handedness", "lod0_with", "lod0_against", "lod0_skipped")
+HANDEDNESS_COLUMNS = ("part", "testable", "missing_bones", "head_above_foot_y", "toe_ahead_of_foot_z",
+                      "left_pairs_at_plus_x", "left_pairs", "handedness")
 
 
 def layout_rows(maps):
@@ -123,32 +122,33 @@ def winding_rows(parts):
     return rows
 
 
-def handedness_rows(result):
+def handedness_rows(parts):
     """
-    The handedness result as one row.
+    One row per part.
 
     Parameters
     ----------
-    result : dict
-        The contents of ``results/handedness.json``.
+    parts : list of dict
+        The parts of ``results/handedness_survey.json``.
 
     Returns
     -------
     list of tuple
-        One row in the order of ``HANDEDNESS_COLUMNS``; ``left_pairs`` lists
-        each bone pair with its L x minus R x.
+        Values in the order of ``HANDEDNESS_COLUMNS``. ``left_pairs`` lists
+        each bone pair with its L x minus R x; a part that is not testable
+        names its missing bones (separated by "; ") and leaves the
+        measurements empty.
     """
-    pairs = result["left_pairs"]
-    return [(result["part"], round(result["up_y"], 4), round(result["forward_z"], 4),
-             sum(d > 0 for d in pairs.values()), " ".join(f"{name}={d:.4f}" for name, d in pairs.items()),
-             result["handedness"], result["winding"]["with"], result["winding"]["against"],
-             result["winding"]["skipped"])]
-
-
-def load_handedness():
-    """The committed handedness result (``results/handedness.json``)."""
-    with open(handedness.RESULTS, encoding="utf-8") as file:
-        return json.load(file)
+    rows = []
+    for part in sorted(parts, key=lambda p: p["name"].lower()):
+        if not part["testable"]:
+            rows.append((part["name"], "no", "; ".join(part["missing"]), "", "", "", "", ""))
+            continue
+        pairs = part["left_pairs"]
+        rows.append((part["name"], "yes", "", round(part["up_y"], 4), round(part["forward_z"], 4),
+                     sum(d > 0 for d in pairs.values()), " ".join(f"{name}={d:.4f}" for name, d in pairs.items()),
+                     part["handedness"] or ""))
+    return rows
 
 
 def write_csv(path, columns, rows):
@@ -185,7 +185,7 @@ def main(folder=CSV_DIR):
     for name, columns, rows in (("layout_maps.csv", LAYOUT_COLUMNS, layout_rows(layout.load()["maps"])),
                                 ("tangent_frames.csv", FRAME_COLUMNS, frame_rows(frame_survey.load())),
                                 ("winding.csv", WINDING_COLUMNS, winding_rows(winding.load())),
-                                ("handedness.csv", HANDEDNESS_COLUMNS, handedness_rows(load_handedness()))):
+                                ("handedness.csv", HANDEDNESS_COLUMNS, handedness_rows(handedness.load()))):
         path = os.path.join(folder, name)
         write_csv(path, columns, rows)
         written.append(path)
