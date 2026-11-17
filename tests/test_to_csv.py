@@ -110,7 +110,7 @@ def test_root_readme_table_is_the_concise_table(table):
 
 def test_tangent_numbers_in_the_table(table):
     rows = read_csv("tangent_frames.csv")
-    total = lambda column, cloth: sum(int(row[column]) for row in rows if row["cloth_material"] == cloth)
+    total = lambda column, cloth: sum(int(row[column]) for row in rows if row["cloth_material_file"] == cloth)
     assert (f"{total('w_rule_held_unmirrored', 'no'):,} of {total('corners_unmirrored', 'no'):,} unmirrored corners, "
             f"{total('w_rule_held_mirrored', 'no'):,} of {total('corners_mirrored', 'no'):,} mirrored corners") in table
     assert f"only {total('w_rule_held_mirrored', 'yes'):,} of {total('corners_mirrored', 'yes'):,} mirrored corners" in table

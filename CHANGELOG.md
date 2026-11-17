@@ -3,8 +3,9 @@
 ## Unreleased
 
 - The root README shows the conventions: the Convention and Value columns of the full table, with the terms they use.
-- Cloth meshes are the meshes with "_cloth" in the material name (was "cloth"); the row "W on cloth meshes" is now
-  "W on _cloth meshes", and the `cloth_name` column of `tangent_frames.csv` is now `cloth_material`.
+- Cloth meshes are the meshes with "_cloth" in the material file name (was "cloth" in the material name; where the
+  two disagree, the material file predicts how W is stored); the row "W on cloth meshes" is now "W on _cloth meshes",
+  and the `cloth_name` column of `tangent_frames.csv` is now `cloth_material_file`.
 - The table notes are shorter.
 - The Winding order (front face) row, renamed from Winding, gives the winding order (front face) in the game's
   left-handed space and how it compares with Blender; the Backface culling row says what is on and off.

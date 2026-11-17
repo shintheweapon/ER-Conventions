@@ -196,8 +196,8 @@ def is_cloth(material):
 
 def by_cloth(parts):
     """
-    Where the W rule holds, pooled over the meshes with a cloth material (see
-    ``is_cloth``) and over all other meshes.
+    Where the W rule holds, pooled over the meshes with a cloth material file
+    (see ``is_cloth``) and over all other meshes.
 
     Parameters
     ----------
@@ -212,7 +212,7 @@ def by_cloth(parts):
     groups = {key: {"meshes": 0, "parts": set(), "held": {s: [0, 0] for s in SIGNS}} for key in ("cloth", "other")}
     for part in parts:
         for mesh in part["meshes"]:
-            group = groups["cloth" if is_cloth(mesh["material"]) else "other"]
+            group = groups["cloth" if is_cloth(mesh["mtd"]) else "other"]
             group["meshes"] += 1
             group["parts"].add(part["name"])
             for s in SIGNS:
