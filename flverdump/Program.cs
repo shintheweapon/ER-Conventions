@@ -11,7 +11,9 @@ using SoulsFormats;
 
 var flver = FLVER2.Read(args[0]);
 var sb = new StringBuilder();
-string F(float v) => v.ToString("R", CultureInfo.InvariantCulture);
+// A float's exact value, written as a double: the shortest float decimal (e.g. 0.7314453 for 0.7314453125) reads
+// back as a different double in Python, which shifts near-degenerate triangles.
+string F(float v) => ((double)v).ToString("R", CultureInfo.InvariantCulture);
 // Names as JSON strings: backslash escaped, double quote as ', control characters as \u00XX
 string Name(string s) => string.Concat(s.Replace("\\", "\\\\").Replace("\"", "'")
     .Select(c => c < ' ' ? $"\\u{(int)c:x4}" : c.ToString()));

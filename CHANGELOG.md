@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The dumper writes each float's exact value, so the surveys read what the files store. The shortest float decimal it
+  wrote before reads back as a slightly different double, which moved a few near-degenerate triangles; the frame and
+  winding numbers are recounted.
 - The root README shows the conventions: the Convention and Value columns of the full table, with the terms they use.
 - Cloth meshes are the meshes with "_cloth" in the material file name (was "cloth" in the material name; where the
   two disagree, the material file predicts how W is stored); the row "W on cloth meshes" is now "W on _cloth meshes",
