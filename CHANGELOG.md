@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A test checks that the built dumper writes floats exactly: Python reads back the stored value of a one-triangle
+  test file (`tests/data/float_roundtrip.flver`, made for the tests, not from the game).
 - The dumper writes each float's exact value, so the surveys read what the files store. The shortest float decimal it
   wrote before reads back as a slightly different double, which moved a few near-degenerate triangles; the frame and
   winding numbers are recounted.

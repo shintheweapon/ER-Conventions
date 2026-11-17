@@ -46,7 +46,9 @@ Every command below uses `.venv\Scripts\python`.
 .venv\Scripts\python -m pytest
 ```
 
-They use made-up data and the committed results, so they need neither the game nor the dumper.
+They use made-up data and the committed results, so they need neither the game nor the dumper. One test runs the
+built dumper (step 5) on `tests/data/float_roundtrip.flver` to check that floats are written exactly; it is skipped
+until the dumper is built.
 
 ## 4. The normal-map layout check
 
