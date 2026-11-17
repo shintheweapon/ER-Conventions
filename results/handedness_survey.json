@@ -1,0 +1,348 @@
+{
+ "parts": [
+  {
+   "name": "c0000",
+   "testable": true,
+   "up_y": 1.4469957947731018,
+   "forward_z": -0.13470512628555298,
+   "left_pairs": {
+    "Clavicle": 0.04354999586939812,
+    "UpperArm": 0.3431336581707001,
+    "Forearm": 0.7419434189796448,
+    "Hand": 1.068663239479065,
+    "Thigh": 0.2066979855298996,
+    "Calf": 0.20669791847467422,
+    "Foot": 0.20669785141944885
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_F_0000",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470514118671417,
+   "left_pairs": {
+    "Clavicle": 0.043549999594688416,
+    "UpperArm": 0.34313368797302246,
+    "Forearm": 0.741943746805191,
+    "Hand": 1.068663775920868,
+    "Thigh": 0.2066980004310608,
+    "Calf": 0.20669793337583542,
+    "Foot": 0.20669785887002945
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_F_0001",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470514118671417,
+   "left_pairs": {
+    "Clavicle": 0.043549999594688416,
+    "UpperArm": 0.34313368797302246,
+    "Forearm": 0.741943746805191,
+    "Hand": 1.068663775920868,
+    "Thigh": 0.2066980004310608,
+    "Calf": 0.20669793337583542,
+    "Foot": 0.20669785887002945
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_F_0002",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470514118671417,
+   "left_pairs": {
+    "Clavicle": 0.043549999594688416,
+    "UpperArm": 0.34313368797302246,
+    "Forearm": 0.741943746805191,
+    "Hand": 1.068663775920868,
+    "Thigh": 0.2066980004310608,
+    "Calf": 0.20669793337583542,
+    "Foot": 0.20669785887002945
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_F_0100",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470514118671417,
+   "left_pairs": {
+    "Clavicle": 0.043549999594688416,
+    "UpperArm": 0.34313368797302246,
+    "Forearm": 0.741943746805191,
+    "Hand": 1.068663775920868,
+    "Thigh": 0.2066980004310608,
+    "Calf": 0.20669793337583542,
+    "Foot": 0.20669785887002945
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_F_0101",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470514118671417,
+   "left_pairs": {
+    "Clavicle": 0.043549999594688416,
+    "UpperArm": 0.34313368797302246,
+    "Forearm": 0.741943746805191,
+    "Hand": 1.068663775920868,
+    "Thigh": 0.2066980004310608,
+    "Calf": 0.20669793337583542,
+    "Foot": 0.20669785887002945
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_F_0102",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470514118671417,
+   "left_pairs": {
+    "Clavicle": 0.043549999594688416,
+    "UpperArm": 0.34313368797302246,
+    "Forearm": 0.741943746805191,
+    "Hand": 1.068663775920868,
+    "Thigh": 0.2066980004310608,
+    "Calf": 0.20669793337583542,
+    "Foot": 0.20669785887002945
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_M_0000",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470512628555298,
+   "left_pairs": {
+    "Clavicle": 0.04354999586939812,
+    "UpperArm": 0.34313367307186127,
+    "Forearm": 0.7419434189796448,
+    "Hand": 1.0686632990837097,
+    "Thigh": 0.2066979855298996,
+    "Calf": 0.20669791847467422,
+    "Foot": 0.20669785141944885
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_M_0000_M",
+   "testable": true,
+   "up_y": 1.4703692197799683,
+   "forward_z": -0.13470488786697388,
+   "left_pairs": {
+    "Clavicle": 0.10946077853441238,
+    "UpperArm": 0.34217482805252075,
+    "Forearm": 0.9061769545078278,
+    "Hand": 1.4668527841567993,
+    "Thigh": 0.2066979855298996,
+    "Calf": 0.2066979855298996,
+    "Foot": 0.2066979855298996
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_M_0001",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470512628555298,
+   "left_pairs": {
+    "Clavicle": 0.04354999586939812,
+    "UpperArm": 0.34313367307186127,
+    "Forearm": 0.7419434189796448,
+    "Hand": 1.0686632990837097,
+    "Thigh": 0.2066979855298996,
+    "Calf": 0.20669791847467422,
+    "Foot": 0.20669785141944885
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_M_0002",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470512628555298,
+   "left_pairs": {
+    "Clavicle": 0.04354999586939812,
+    "UpperArm": 0.34313367307186127,
+    "Forearm": 0.7419434189796448,
+    "Hand": 1.0686632990837097,
+    "Thigh": 0.2066979855298996,
+    "Calf": 0.20669791847467422,
+    "Foot": 0.20669785141944885
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_M_0090",
+   "testable": true,
+   "up_y": 1.4229347109794617,
+   "forward_z": -0.13470491766929626,
+   "left_pairs": {
+    "Clavicle": 0.043549997732043266,
+    "UpperArm": 0.34313367307186127,
+    "Forearm": 0.7419438064098358,
+    "Hand": 1.0686635971069336,
+    "Thigh": 0.2066980004310608,
+    "Calf": 0.2066979557275772,
+    "Foot": 0.20669790357351303
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_M_0100",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470512628555298,
+   "left_pairs": {
+    "Clavicle": 0.04354999586939812,
+    "UpperArm": 0.34313367307186127,
+    "Forearm": 0.7419434189796448,
+    "Hand": 1.0686632990837097,
+    "Thigh": 0.2066979855298996,
+    "Calf": 0.20669791847467422,
+    "Foot": 0.20669785141944885
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_M_0101",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470512628555298,
+   "left_pairs": {
+    "Clavicle": 0.04354999586939812,
+    "UpperArm": 0.34313367307186127,
+    "Forearm": 0.7419434189796448,
+    "Hand": 1.0686632990837097,
+    "Thigh": 0.2066979855298996,
+    "Calf": 0.20669791847467422,
+    "Foot": 0.20669785141944885
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_M_0102",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470512628555298,
+   "left_pairs": {
+    "Clavicle": 0.04354999586939812,
+    "UpperArm": 0.34313367307186127,
+    "Forearm": 0.7419434189796448,
+    "Hand": 1.0686632990837097,
+    "Thigh": 0.2066979855298996,
+    "Calf": 0.20669791847467422,
+    "Foot": 0.20669785141944885
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_M_0105",
+   "testable": true,
+   "up_y": 1.4469954371452332,
+   "forward_z": -0.13470512628555298,
+   "left_pairs": {
+    "Clavicle": 0.04354999586939812,
+    "UpperArm": 0.34313367307186127,
+    "Forearm": 0.7419434189796448,
+    "Hand": 1.0686632990837097,
+    "Thigh": 0.2066979855298996,
+    "Calf": 0.20669791847467422,
+    "Foot": 0.20669785141944885
+   },
+   "signs": {
+    "left_along_x": 1,
+    "up_along_y": 1,
+    "backward_along_z": 1
+   },
+   "handedness": "left"
+  },
+  {
+   "name": "FC_M_0202",
+   "testable": false,
+   "missing": [
+    "L_Foot switched off",
+    "L_Toe0 switched off"
+   ]
+  }
+ ]
+}
