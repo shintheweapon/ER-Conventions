@@ -12,7 +12,7 @@ from test_handedness import FLVER_LIKE
 from test_winding import AGAINST, WITH, face_set, mesh
 
 TABLE = os.path.join(to_csv.CSV_DIR, "README.md")
-ROOT_README = os.path.join(to_csv.REPO, "README.md")
+ROOT_README = os.path.join(to_csv.REPO, "README.en.md")
 
 
 def read_csv(name):
@@ -100,7 +100,7 @@ def table_rows(text):
 CONCISE_LEFT_OUT = ("UseBoneWeights", "NormalW (the normal's fourth value)")
 CONCISE_LEFT_OUT_ZH = ("UseBoneWeights", "NormalW（法线的第四个值）")
 TABLE_ZH = os.path.join(to_csv.CSV_DIR, "README.zh-CN.md")
-ROOT_README_ZH = os.path.join(to_csv.REPO, "README.zh-CN.md")
+ROOT_README_ZH = os.path.join(to_csv.REPO, "README.md")
 
 
 def read_text(path):
@@ -142,9 +142,9 @@ def test_zh_tables_match_the_english(english, chinese):
 
 
 LANGUAGE_LINES = {
-    ROOT_README: "English | [简体中文](README.zh-CN.md)",
+    ROOT_README: "English | [简体中文](README.md)",
     TABLE: "English | [简体中文](README.zh-CN.md)",
-    ROOT_README_ZH: "[English](README.md) | 简体中文",
+    ROOT_README_ZH: "[English](README.en.md) | 简体中文",
     TABLE_ZH: "[English](README.md) | 简体中文",
 }
 

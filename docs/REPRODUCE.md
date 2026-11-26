@@ -118,5 +118,6 @@ and keeps its progress in `handedness_progress.jsonl` inside the parts folder.
 ```
 
 It rewrites the CSV files in `docs/er_conventions/` from the results. The tests check that the CSV files match the
-results, that every number in the table matches the CSV files, and that the table in the root README matches the
-first three columns of the full table, without the UseBoneWeights and NormalW rows.
+results, that every number in the table matches the CSV files, and that the tables in the root READMEs (`README.md`
+in Chinese, `README.en.md` in English) match the first three columns of the full table in their language, without
+the UseBoneWeights and NormalW rows.

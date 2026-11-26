@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The root README is in Simplified Chinese (`README.md`), with the English in `README.en.md`; the table of
+  conventions has a Chinese version (`docs/er_conventions/README.zh-CN.md`). Each file links to the other language.
 - A test checks that the built dumper writes floats exactly: Python reads back the stored value of a one-triangle
   test file (`tests/data/float_roundtrip.flver`, made for the tests, not from the game).
 - The dumper writes each float's exact value, so the surveys read what the files store. The shortest float decimal it
