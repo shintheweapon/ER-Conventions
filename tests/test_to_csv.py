@@ -2,6 +2,8 @@
 
 import csv
 import os
+import re
+import unicodedata
 
 import pytest
 
@@ -11,7 +13,7 @@ from test_handedness import FLVER_LIKE
 from test_winding import AGAINST, WITH, face_set, mesh
 
 TABLE = os.path.join(to_csv.CSV_DIR, "README.md")
-ROOT_README = os.path.join(to_csv.REPO, "README.md")
+ROOT_README = os.path.join(to_csv.REPO, "README.en.md")
 
 
 def read_csv(name):
@@ -97,15 +99,95 @@ def table_rows(text):
 
 
 CONCISE_LEFT_OUT = ("UseBoneWeights", "NormalW (the normal's fourth value)")
+CONCISE_LEFT_OUT_ZH = ("UseBoneWeights", "NormalW（法线的第四个值）")
+TABLE_ZH = os.path.join(to_csv.CSV_DIR, "README.zh-CN.md")
+ROOT_README_ZH = os.path.join(to_csv.REPO, "README.md")
+
+
+def read_text(path):
+    with open(path, encoding="utf-8") as file:
+        return file.read()
+
+
+def assert_concise(root_text, full_text, left_out):
+    """The root README's table is the full table's first three columns, less the rows named in left_out."""
+    root, full = table_rows(root_text), table_rows(full_text)
+    assert {row[0] for row in full} >= set(left_out)
+    assert root == [row[:3] for row in full if row[0] not in left_out]
+    assert len(root) > 1
 
 
 def test_root_readme_table_is_the_concise_table(table):
-    with open(ROOT_README, encoding="utf-8") as file:
-        root = table_rows(file.read())
-    full = table_rows(table)
-    assert {row[0] for row in full} >= set(CONCISE_LEFT_OUT)
-    assert root == [row[:3] for row in full if row[0] not in CONCISE_LEFT_OUT]
-    assert len(root) > 1
+    assert_concise(read_text(ROOT_README), table, CONCISE_LEFT_OUT)
+
+
+def test_root_readme_zh_table_is_the_concise_zh_table():
+    assert_concise(read_text(ROOT_README_ZH), read_text(TABLE_ZH), CONCISE_LEFT_OUT_ZH)
+
+
+# A number as written: optional sign (the tables write minus as −), digits with thousands commas (a comma only
+# before three digits, so the comma after "1,386," in a list is not part of the number), optional decimals.
+NUMBER = re.compile(r"[+\-−]?\d{1,3}(?:,\d{3})+(?:\.\d+)?|[+\-−]?\d+(?:\.\d+)?")
+LINK_TARGET = re.compile(r"\]\(([^)]+)\)")
+
+
+@pytest.mark.parametrize("english, chinese", [(ROOT_README, ROOT_README_ZH), (TABLE, TABLE_ZH)])
+def test_zh_tables_match_the_english(english, chinese):
+    en, zh = table_rows(read_text(english)), table_rows(read_text(chinese))
+    assert len(zh) == len(en)
+    for en_row, zh_row in zip(en, zh):
+        assert len(zh_row) == len(en_row), (en_row[0], zh_row[0])
+        for en_cell, zh_cell in zip(en_row, zh_row):
+            assert NUMBER.findall(zh_cell) == NUMBER.findall(en_cell), (en_cell, zh_cell)
+            assert LINK_TARGET.findall(zh_cell) == LINK_TARGET.findall(en_cell), (en_cell, zh_cell)
+
+
+LANGUAGE_LINES = {
+    ROOT_README: "English | [简体中文](README.md)",
+    TABLE: "English | [简体中文](README.zh-CN.md)",
+    ROOT_README_ZH: "[English](README.en.md) | 简体中文",
+    TABLE_ZH: "[English](README.md) | 简体中文",
+}
+
+
+@pytest.mark.parametrize("path", list(LANGUAGE_LINES))
+def test_readme_language_links(path):
+    first = read_text(path).splitlines()[0]
+    assert first == LANGUAGE_LINES[path]
+    for target in LINK_TARGET.findall(first):
+        assert os.path.isfile(os.path.join(os.path.dirname(path), target)), target
+
+
+FULL_WIDTH_PUNCTUATION = "：。，；）"
+
+
+def unclosed_bold(text):
+    """Bold spans that end in full-width punctuation right before a character that is neither a space nor
+    punctuation. CommonMark doesn't close such bold, so both pairs of asterisks show; the punctuation belongs after
+    the closing ** (**问题**：, not **问题：**). Punctuation after the ** closes it (**环绕顺序（正面）**：).
+    The asterisks of each line are paired in order, opening then closing, as the bold spans are written."""
+    found = []
+    for line in text.splitlines():
+        marks = [m.start() for m in re.finditer(r"\*\*", line)]
+        for start, end in zip(marks[0::2], marks[1::2]):
+            after = line[end + 2:end + 3]
+            if (line[end - 1] in FULL_WIDTH_PUNCTUATION and after and not after.isspace()
+                    and not unicodedata.category(after).startswith("P")):
+                found.append(line[start:end + 2])
+    return found
+
+
+def test_unclosed_bold_finds_the_closing_case_only():
+    assert unclosed_bold("**问题：**OpenGL") == ["**问题：**"]
+    assert unclosed_bold("**问题**：OpenGL。**游戏内**：凹陷。") == []
+    assert unclosed_bold("**Terms.** U and V") == []
+    assert unclosed_bold("**环绕顺序（正面）**：用常规叉积") == []
+
+
+@pytest.mark.parametrize("path", [ROOT_README_ZH, TABLE_ZH])
+def test_zh_bold_labels_render(path):
+    found = unclosed_bold(read_text(path))
+    assert not found, f"{len(found)} bold label(s) that don't render, first {found[0] if found else ''}"
 
 
 def test_tangent_numbers_in_the_table(table):
@@ -171,5 +253,5 @@ def test_vertex_field_numbers_in_the_table(table):
     assert (f"all {len(skinned):,} such meshes; of the {len(others):,} meshes without bone weights, "
             f"{sum(zero(r) for r in others):,} hold 0 and {sum(not zero(r) for r in others):,} hold other values") in table
     common = lambda value: sum(r["bitangent_most_common"] == value for r in rows)
-    assert (f"(0, 0, 0, 0) in {common('0 0 0 0'):,} meshes, (-1, -1, -1, -1) in {common('-1 -1 -1 -1'):,}, "
-            f"(1, -1, -1, -1) in {common('1 -1 -1 -1'):,}") in table
+    assert (f"(0, 0, 0, 0) in {common('0 0 0 0'):,} meshes, (−1, −1, −1, −1) in {common('-1 -1 -1 -1'):,}, "
+            f"(1, −1, −1, −1) in {common('1 -1 -1 -1'):,}") in table
