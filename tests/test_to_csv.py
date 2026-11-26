@@ -2,6 +2,7 @@
 
 import csv
 import os
+import re
 
 import pytest
 
@@ -97,15 +98,63 @@ def table_rows(text):
 
 
 CONCISE_LEFT_OUT = ("UseBoneWeights", "NormalW (the normal's fourth value)")
+CONCISE_LEFT_OUT_ZH = ("UseBoneWeights", "NormalW（法线的第四个值）")
+TABLE_ZH = os.path.join(to_csv.CSV_DIR, "README.zh-CN.md")
+ROOT_README_ZH = os.path.join(to_csv.REPO, "README.zh-CN.md")
+
+
+def read_text(path):
+    with open(path, encoding="utf-8") as file:
+        return file.read()
+
+
+def assert_concise(root_text, full_text, left_out):
+    """The root README's table is the full table's first three columns, less the rows named in left_out."""
+    root, full = table_rows(root_text), table_rows(full_text)
+    assert {row[0] for row in full} >= set(left_out)
+    assert root == [row[:3] for row in full if row[0] not in left_out]
+    assert len(root) > 1
 
 
 def test_root_readme_table_is_the_concise_table(table):
-    with open(ROOT_README, encoding="utf-8") as file:
-        root = table_rows(file.read())
-    full = table_rows(table)
-    assert {row[0] for row in full} >= set(CONCISE_LEFT_OUT)
-    assert root == [row[:3] for row in full if row[0] not in CONCISE_LEFT_OUT]
-    assert len(root) > 1
+    assert_concise(read_text(ROOT_README), table, CONCISE_LEFT_OUT)
+
+
+def test_root_readme_zh_table_is_the_concise_zh_table():
+    assert_concise(read_text(ROOT_README_ZH), read_text(TABLE_ZH), CONCISE_LEFT_OUT_ZH)
+
+
+# A number as written: optional sign, digits with thousands commas (a comma only before three digits, so the comma
+# after "1,386," in a list is not part of the number), optional decimals.
+NUMBER = re.compile(r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?|[+-]?\d+(?:\.\d+)?")
+LINK_TARGET = re.compile(r"\]\(([^)]+)\)")
+
+
+@pytest.mark.parametrize("english, chinese", [(ROOT_README, ROOT_README_ZH), (TABLE, TABLE_ZH)])
+def test_zh_tables_match_the_english(english, chinese):
+    en, zh = table_rows(read_text(english)), table_rows(read_text(chinese))
+    assert len(zh) == len(en)
+    for en_row, zh_row in zip(en, zh):
+        assert len(zh_row) == len(en_row), (en_row[0], zh_row[0])
+        for en_cell, zh_cell in zip(en_row, zh_row):
+            assert NUMBER.findall(zh_cell) == NUMBER.findall(en_cell), (en_cell, zh_cell)
+            assert LINK_TARGET.findall(zh_cell) == LINK_TARGET.findall(en_cell), (en_cell, zh_cell)
+
+
+LANGUAGE_LINES = {
+    ROOT_README: "English | [简体中文](README.zh-CN.md)",
+    TABLE: "English | [简体中文](README.zh-CN.md)",
+    ROOT_README_ZH: "[English](README.md) | 简体中文",
+    TABLE_ZH: "[English](README.md) | 简体中文",
+}
+
+
+@pytest.mark.parametrize("path", list(LANGUAGE_LINES))
+def test_readme_language_links(path):
+    first = read_text(path).splitlines()[0]
+    assert first == LANGUAGE_LINES[path]
+    for target in LINK_TARGET.findall(first):
+        assert os.path.isfile(os.path.join(os.path.dirname(path), target)), target
 
 
 def test_tangent_numbers_in_the_table(table):

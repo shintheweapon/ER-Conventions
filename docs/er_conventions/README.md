@@ -1,3 +1,5 @@
+English | [简体中文](README.zh-CN.md)
+
 # Elden Ring mesh conventions
 
 What the game's own models and normal maps do, measured on the vanilla files, so a mod can do the same. Each row

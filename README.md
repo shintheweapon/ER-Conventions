@@ -1,3 +1,5 @@
+English | [简体中文](README.zh-CN.md)
+
 # ER conventions
 
 How Elden Ring's own models and normal maps are built, measured on the game's files, for modders who make models
