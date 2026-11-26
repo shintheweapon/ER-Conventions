@@ -125,9 +125,9 @@ def test_root_readme_zh_table_is_the_concise_zh_table():
     assert_concise(read_text(ROOT_README_ZH), read_text(TABLE_ZH), CONCISE_LEFT_OUT_ZH)
 
 
-# A number as written: optional sign, digits with thousands commas (a comma only before three digits, so the comma
-# after "1,386," in a list is not part of the number), optional decimals.
-NUMBER = re.compile(r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?|[+-]?\d+(?:\.\d+)?")
+# A number as written: optional sign (the tables write minus as −), digits with thousands commas (a comma only
+# before three digits, so the comma after "1,386," in a list is not part of the number), optional decimals.
+NUMBER = re.compile(r"[+\-−]?\d{1,3}(?:,\d{3})+(?:\.\d+)?|[+\-−]?\d+(?:\.\d+)?")
 LINK_TARGET = re.compile(r"\]\(([^)]+)\)")
 
 
@@ -253,5 +253,5 @@ def test_vertex_field_numbers_in_the_table(table):
     assert (f"all {len(skinned):,} such meshes; of the {len(others):,} meshes without bone weights, "
             f"{sum(zero(r) for r in others):,} hold 0 and {sum(not zero(r) for r in others):,} hold other values") in table
     common = lambda value: sum(r["bitangent_most_common"] == value for r in rows)
-    assert (f"(0, 0, 0, 0) in {common('0 0 0 0'):,} meshes, (-1, -1, -1, -1) in {common('-1 -1 -1 -1'):,}, "
-            f"(1, -1, -1, -1) in {common('1 -1 -1 -1'):,}") in table
+    assert (f"(0, 0, 0, 0) in {common('0 0 0 0'):,} meshes, (−1, −1, −1, −1) in {common('-1 -1 -1 -1'):,}, "
+            f"(1, −1, −1, −1) in {common('1 -1 -1 -1'):,}") in table

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The READMEs and tables write the minus sign as − and the cross product as × (N × T).
 - The root README is in Simplified Chinese (`README.md`), with the English in `README.en.md`; the table of
   conventions has a Chinese version (`docs/er_conventions/README.zh-CN.md`). Each file links to the other language.
 - A test checks that the built dumper writes floats exactly: Python reads back the stored value of a one-triangle
