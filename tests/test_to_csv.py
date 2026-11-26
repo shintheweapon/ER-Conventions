@@ -3,6 +3,7 @@
 import csv
 import os
 import re
+import unicodedata
 
 import pytest
 
@@ -155,6 +156,38 @@ def test_readme_language_links(path):
     assert first == LANGUAGE_LINES[path]
     for target in LINK_TARGET.findall(first):
         assert os.path.isfile(os.path.join(os.path.dirname(path), target)), target
+
+
+FULL_WIDTH_PUNCTUATION = "：。，；）"
+
+
+def unclosed_bold(text):
+    """Bold spans that end in full-width punctuation right before a character that is neither a space nor
+    punctuation. CommonMark doesn't close such bold, so both pairs of asterisks show; the punctuation belongs after
+    the closing ** (**问题**：, not **问题：**). Punctuation after the ** closes it (**环绕顺序（正面）**：).
+    The asterisks of each line are paired in order, opening then closing, as the bold spans are written."""
+    found = []
+    for line in text.splitlines():
+        marks = [m.start() for m in re.finditer(r"\*\*", line)]
+        for start, end in zip(marks[0::2], marks[1::2]):
+            after = line[end + 2:end + 3]
+            if (line[end - 1] in FULL_WIDTH_PUNCTUATION and after and not after.isspace()
+                    and not unicodedata.category(after).startswith("P")):
+                found.append(line[start:end + 2])
+    return found
+
+
+def test_unclosed_bold_finds_the_closing_case_only():
+    assert unclosed_bold("**问题：**OpenGL") == ["**问题：**"]
+    assert unclosed_bold("**问题**：OpenGL。**游戏内**：凹陷。") == []
+    assert unclosed_bold("**Terms.** U and V") == []
+    assert unclosed_bold("**环绕顺序（正面）**：用常规叉积") == []
+
+
+@pytest.mark.parametrize("path", [ROOT_README_ZH, TABLE_ZH])
+def test_zh_bold_labels_render(path):
+    found = unclosed_bold(read_text(path))
+    assert not found, f"{len(found)} bold label(s) that don't render, first {found[0] if found else ''}"
 
 
 def test_tangent_numbers_in_the_table(table):
