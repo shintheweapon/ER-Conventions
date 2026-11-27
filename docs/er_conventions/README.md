@@ -7,15 +7,14 @@ gives the convention, an example deviation and how to fix it, how widely it hold
 per file. How the checks were run, and how to run them again, is in [`../REPRODUCE.md`](../REPRODUCE.md).
 
 **Terms.** U and V are the stored UV coordinates: +U runs right across the texture, +V runs down it (row 0 is the
-top). T is the stored tangent and W its fourth value (+1 or −1). N is the stored normal. An island is mirrored when its
-texture appears flipped left to right on the model. Values are measured, on the vanilla files or, for Blender, in
-Blender, unless marked (inferred).
+top). T is the stored tangent, B is the bitangent and W is the bitangent sign (+1 or −1). N is the stored normal.
+Values are measured, on the vanilla files or, for Blender, in Blender, unless marked (inferred).
 
 | Convention | Value | Example deviation and how to fix | How widely it holds | Data |
 | --- | --- | --- | --- | --- |
 | Normal-map layout | DirectX: red tilts toward +U, green toward +V (down the image) | **Deviation:** OpenGL layout (green toward −V, up the image). **In game:** raised detail reads as dents along V. **Fix:** invert the green channel. | 1,347 of 1,387 testable maps (1,437 maps, 50 untestable) | [`layout_maps.csv`](layout_maps.csv) |
 | Tangent direction | T points along +V | **Deviation:** T along +U, the common convention (MikkTSpace, used by Blender; the FBX SDK). **In game:** the normal map is read rotated by 90° or reflected about U = V, so bumps likely catch the light from the side or read as dents. **Fix:** rebuild T along +V, with W from the W rule. | 1,515 parts; per part the median cosine between T and +V is at least 0.92; length of T 0.986 to 1.014 | [`tangent_frames.csv`](tangent_frames.csv) |
-| Bitangent | B = W(N × T) (inferred from the stored N, T and W and from in-game tests, not from decompiled shaders) | N/A: B is not stored; it follows from N, T and W. | stored Bitangent field: most common value per mesh: (0, 0, 0, 0) in 8,036 meshes, (−1, −1, −1, −1) in 1,386, (1, −1, −1, −1) in 231 | [`winding.csv`](winding.csv) |
+| Bitangent | B = W(N × T) (inferred from the stored N, T and W and from in-game tests, not from decompiled shaders) | N/A: B is not stored; it follows from N, T and W. | the FLVER Bitangent field, which does not hold B (inferred: its common values are not unit vectors); most common value per mesh: (0, 0, 0, 0) in 8,036 meshes, (−1, −1, −1, −1) in 1,386, (1, −1, −1, −1) in 231 | [`winding.csv`](winding.csv) |
 | W (the bitangent sign) | exactly +1 or −1 | N/A: W is written as a sign, so it is +1 or −1. | every corner of the 1,515 parts | [`tangent_frames.csv`](tangent_frames.csv) |
 | W rule | W = −1 on unmirrored islands, +1 on mirrored ones (W(N × T) points along +U) | **Deviation:** W = +1 on unmirrored islands. **In game:** detail across U likely looks inverted, because the game reads red along W(N × T). **Fix:** negate W, or rebuild it from the W rule. | meshes without "_cloth" in the material file name: 33,087,418 of 33,175,817 unmirrored corners, 16,019,361 of 16,061,647 mirrored corners | [`tangent_frames.csv`](tangent_frames.csv) |
 | W on _cloth meshes | W = −1 everywhere, mirrored or not | **Deviation:** W from the W rule (+1 on mirrored islands). **In game:** may not matter as Havok re-computes at real time. **Fix:** W = −1 on every corner, as on vanilla _cloth meshes. | meshes with "_cloth" in the material file name: the W rule holds on only 6,629 of 667,035 mirrored corners | [`tangent_frames.csv`](tangent_frames.csv) |
